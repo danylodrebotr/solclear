@@ -1,0 +1,15 @@
+{
+  "name": "solclear",
+  "version": "1.0.0",
+  "description": "Plain-English Solana Wallet Health Check, Token Safety Scanner & Dollar-to-SOL Pay powered by CoinGecko API",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolClear — Plain-English Solana Wallet Health, Token Safety &amp; Dollar Pay</title>
+  <meta name="description" content="Understand any Solana wallet in plain English, check token safety before swapping, and pay in dollars with live CoinGecko pricing and Solana Blinks." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="SolClear" class="brand-logo" />
+        <div>
+          <div class="brand-name">SolClear</div>
+          <div class="brand-tag">Plain-English Solana Companion</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="toggle-pill" title="Show plain-English explanations next to crypto terms">
+          <input type="checkbox" id="beginnerToggle" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Beginner Mode</span>
+        </label>
+
+        <div class="network-pill" role="group" aria-label="Solana Network">
+          <button type="button" class="net-btn active" data-net="mainnet">Mainnet</button>
+          <button type="button" class="net-btn" data-net="devnet">Devnet</button>
+        </div>
+
+        <button type="button" id="connectWalletBtn" class="btn btn-primary">
+          Connect Wallet
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Market Pulse Strip (CoinGecko) -->
+    <section class="pulse-bar" aria-label="Live Solana Market Pulse">
+      <div class="pulse-left">
+        <span class="pulse-dot"></span>
+        <span class="pulse-title">Solana (SOL) Live Price:</span>
+        <strong id="solUsdPrice" class="pulse-price">Loading...</strong>
+        <span id="solEurPrice" class="pulse-sub"></span>
+        <span id="solChangeBadge" class="change-pill neutral">--</span>
+      </div>
+      <a href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noopener noreferrer" class="cg-badge">
+        <span class="cg-dot"></span>
+        Powered by CoinGecko API
+      </a>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="SolClear Features">
+      <button type="button" class="tab-btn active" data-tab="health" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Wallet Health Check</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="safety" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Token Safety Check</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="pay" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Send in Dollars</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: WALLET HEALTH CHECK -->
+    <main>
+      <section id="tab-health" class="tab-panel active" role="tabpanel">
+        <div class="card hero-card">
+          <div class="card-head">
+            <div>
+              <h1>See what is inside any Solana wallet — in plain English</h1>
+              <p class="subtitle">Paste a wallet address or connect Phantom / Solflare to get a clear health score, total dollar value, and risk alerts.</p>
+            </div>
+          </div>
+
+          <form id="walletForm" class="input-row">
+            <input
+              type="text"
+              id="walletInput"
+              class="text-input"
+              placeholder="Paste a Solana wallet address (e.g. 86xCnPeV...Mpo2MMY)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn btn-accent">Check Health</button>
+          </form>
+
+          <div class="quick-actions">
+            <button type="button" id="useConnectedBtn" class="chip-btn hidden">Use My Connected Wallet</button>
+            <button type="button" class="chip-btn sample-wallet-btn" data-address="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY">
+              Try Real Active Wallet (toly.sol)
+            </button>
+            <button type="button" class="chip-btn sample-wallet-btn" data-address="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg">
+              Try Solana Ecosystem Wallet
+            </button>
+          </div>
+          <div class="beginner-hint">
+            <strong>What does this do?</strong> A wallet address is public like an email username—viewing its health never accesses your funds or asks for a signature.
+          </div>
+        </div>
+
+        <div id="walletStatus" class="status-banner hidden"></div>
+
+        <!-- Wallet Results -->
+        <div id="walletResults" class="results-grid hidden">
+          <div class="card score-card">
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle id="healthRingProgress" class="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="score-center">
+                <span id="healthScoreNum" class="score-num">--</span>
+                <span class="score-max">/100</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div id="healthVerdictBadge" class="verdict-badge">--</div>
+              <h2 id="healthAddressTitle" class="mono-addr">--</h2>
+              <p id="healthSummaryText" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="card metric-card">
+              <div class="metric-label">Total Portfolio Value</div>
+              <div id="walletTotalUsd" class="metric-value">$0.00</div>
+              <div id="walletTotalEur" class="metric-sub">€0.00 EUR</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">SOL Balance</div>
+              <div id="walletSolBal" class="metric-value">0 SOL</div>
+              <div id="walletSolUsd" class="metric-sub">$0.00 USD</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Assets Found</div>
+              <div id="walletAssetCount" class="metric-value">0</div>
+              <div id="walletPricedCount" class="metric-sub">0 priced by CoinGecko</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Plain-English Health Breakdown</h3>
+              <span class="tag">Portfolio Mix</span>
+            </div>
+            <div class="mix-bar" id="portfolioMixBar" aria-label="Portfolio Risk Mix"></div>
+            <div class="mix-legend" id="portfolioMixLegend"></div>
+            <ul class="insights-list" id="healthInsightsList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Your Tokens (Ordered by Dollar Value)</h3>
+              <span class="beginner-inline">Click "Inspect Safety" on any token to verify if it is easy to sell.</span>
+            </div>
+            <div id="holdingsList" class="holdings-list"></div>
+          </div>
+        </div>
+
+        <!-- Live SOL 7-Day Trend + Ecosystem Snapshot -->
+        <div class="split-cards">
+          <div class="card">
+            <div class="section-head">
+              <h3>Solana (SOL) — 7-Day Price Trend</h3>
+              <span class="tag">CoinGecko Market Chart</span>
+            </div>
+            <div id="solTrendChart" class="chart-box">Loading chart...</div>
+            <div class="beginner-hint">
+              <strong>Beginner note:</strong> Solana (SOL) is the main currency used to pay tiny transaction fees (usually under $0.001) across all Solana apps.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Top Established Solana Tokens</h3>
+              <span class="tag">Click to Check Safety</span>
+            </div>
+            <div id="ecosystemList" class="eco-list">Loading top tokens...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOKEN SAFETY CHECK -->
+      <section id="tab-safety" class="tab-panel" role="tabpanel">
+        <div class="card hero-card">
+          <h1>Should you trust this token?</h1>
+          <p class="subtitle">Type any token symbol (like <code>JUP</code> or <code>BONK</code>) or paste a Solana mint address to see real liquidity, trading activity, and dilution risk in plain English.</p>
+
+          <form id="safetyForm" class="input-row">
+            <input
+              type="text"
+              id="safetyInput"
+              class="text-input"
+              placeholder="Enter token symbol or mint address (e.g. JUP, BONK, WIF, JitoSOL)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn btn-accent">Scan Token</button>
+          </form>
+
+          <div class="quick-actions">
+            <span class="quick-label">Quick check:</span>
+            <button type="button" class="chip-btn sample-token-btn" data-query="JUP">JUP (Jupiter)</button>
+            <button type="button" class="chip-btn sample-token-btn" data-query="BONK">BONK</button>
+            <button type="button" class="chip-btn sample-token-btn" data-query="WIF">WIF (dogwifhat)</button>
+            <button type="button" class="chip-btn sample-token-btn" data-query="JitoSOL">JitoSOL</button>
+            <button type="button" class="chip-btn sample-token-btn" data-query="RAY">RAY (Raydium)</button>
+          </div>
+        </div>
+
+        <div id="safetyStatus" class="status-banner hidden"></div>
+
+        <div id="safetyResults" class="results-grid hidden">
+          <div class="card safety-hero">
+            <div class="token-identity">
+              <img id="safetyTokenImg" class="token-avatar hidden" alt="" />
+              <div>
+                <div class="token-title-row">
+                  <h2 id="safetyTokenName">--</h2>
+                  <span id="safetyTokenSymbol" class="symbol-pill">--</span>
+                </div>
+                <div id="safetyTokenMint" class="mono-addr small">--</div>
+              </div>
+            </div>
+
+            <div class="safety-score-box">
+              <div id="safetyLightBadge" class="traffic-badge">--</div>
+              <div class="safety-price-row">
+                <strong id="safetyTokenPrice">$0.00</strong>
+                <span id="safetyTokenChange" class="change-pill neutral">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="checks-grid" id="safetyChecksGrid"></div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>7-Day Onchain Price Action</h3>
+              <span id="safetyDexTag" class="tag">GeckoTerminal Onchain</span>
+            </div>
+            <div id="safetyChartBox" class="chart-box"></div>
+            <div class="external-links" id="safetyExternalLinks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SEND IN DOLLARS (SOLANA PAY + BLINKS) -->
+      <section id="tab-pay" class="tab-panel" role="tabpanel">
+        <div class="card hero-card">
+          <h1>Pay or Request Money in Dollars — Settled in SOL</h1>
+          <p class="subtitle">Stop guessing decimals like <code>0.08421 SOL</code>. Type a dollar amount, convert live via CoinGecko, and pay via wallet, scannable QR code, or a shareable Solana Blink.</p>
+          <div class="beginner-hint">
+            <strong>What is a Solana Blink?</strong> It is a shareable payment link (following the official Solana Actions spec) that turns a live CoinGecko dollar rate into a one-click wallet transaction.
+          </div>
+        </div>
+
+        <div class="pay-layout">
+          <div class="card">
+            <h3>1. Payment Details</h3>
+            <form id="payForm" class="pay-form">
+              <label class="field-label" for="payRecipient">Recipient Solana Address</label>
+              <div class="input-row compact">
+                <input
+                  type="text"
+                  id="payRecipient"
+                  class="text-input"
+                  value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY"
+                  placeholder="Solana wallet address"
+                  spellcheck="false"
+                />
+                <button type="button" id="payUseMineBtn" class="chip-btn hidden">Use My Address</button>
+              </div>
+
+              <label class="field-label" for="payUsd">Amount in US Dollars ($)</label>
+              <div class="quick-actions">
+                <button type="button" class="chip-btn usd-chip" data-usd="5">$5</button>
+                <button type="button" class="chip-btn usd-chip active" data-usd="15">$15</button>
+                <button type="button" class="chip-btn usd-chip" data-usd="25">$25</button>
+                <button type="button" class="chip-btn usd-chip" data-usd="50">$50</button>
+              </div>
+              <input type="number" id="payUsd" class="text-input" value="15" min="0.01" max="100000" step="0.01" />
+
+              <div class="conversion-box">
+                <div>
+                  <span class="muted">Live Equivalent</span>
+                  <strong id="paySolEquivalent" class="conv-sol">0.00000 SOL</strong>
+                </div>
+                <div class="conv-rate" id="payRateLabel">1 SOL = $--</div>
+              </div>
+
+              <label class="field-label" for="payMemo">Payment Note (optional)</label>
+              <input type="text" id="payMemo" class="text-input" value="Coffee &amp; Split Bill" maxlength="50" />
+
+              <button type="button" id="payNowBtn" class="btn btn-accent full-width">
+                Pay with Connected Wallet
+              </button>
+              <div id="payTxStatus" class="status-banner hidden"></div>
+            </form>
+          </div>
+
+          <div class="card pay-output-card">
+            <h3>2. Scan QR or Share Solana Blink</h3>
+            <div class="qr-stage">
+              <div id="qrCodeBox" class="qr-box"></div>
+              <div class="muted small">Scan with Phantom or Solflare mobile camera</div>
+            </div>
+
+            <div class="blink-box">
+              <label class="field-label">Shareable Solana Action / Blink URL</label>
+              <div class="input-row compact">
+                <input type="text" id="blinkUrlInput" class="text-input mono-small" readonly />
+                <button type="button" id="copyBlinkBtn" class="chip-btn">Copy</button>
+              </div>
+              <div class="blink-actions">
+                <button type="button" id="testBlinkBtn" class="btn btn-secondary">Test Live Blink JSON</button>
+              </div>
+              <pre id="blinkJsonPreview" class="json-preview hidden"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>
+        Market prices, 7-day charts, and on-chain token liquidity powered by
+        <a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko API</a>
+        &amp;
+        <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>.
+      </div>
+      <div class="muted">Informational consumer companion — not financial advice. Always double-check wallet prompts before signing.</div>
+    </footer>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/solana-tx.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
