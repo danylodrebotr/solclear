@@ -2,8 +2,8 @@
 
 > **Long Tail Hackathon (CoinGecko API × Superteam) — Consumer Apps Track**
 >
-> **Live App:** `[INSERT_VERCEL_URL]`  
-> **Demo Video (< 3 min):** `[INSERT_VIDEO_URL]`
+> **Live App:** https://solclear.vercel.app/ 
+> **Demo Video (< 3 min):** https://www.youtube.com/watch?v=0xievGRPApY
 
 ---
 
